@@ -1,5 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
-import { env } from "../config/env";
+import { env } from "../config/env.js";
 
 let clientPromise: Promise<MongoClient> | undefined;
 

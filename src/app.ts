@@ -2,9 +2,9 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import { env } from "./config/env";
-import { errorHandler, notFound } from "./middleware/error";
-import { healthRouter } from "./modules/health/health.routes";
+import { env } from "./config/env.js";
+import { errorHandler, notFound } from "./middleware/error.js";
+import { healthRouter } from "./modules/health/health.routes.js";
 
 const app = express();
 

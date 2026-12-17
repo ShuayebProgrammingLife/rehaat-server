@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getDb } from "../../lib/db";
+import { getDb } from "../../lib/db.js";
 
 export const healthRouter = Router();
 
