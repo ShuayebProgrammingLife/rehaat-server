@@ -1,0 +1,9 @@
+import type { Document } from "mongodb";
+import type { CategoryDoc, ListingDoc, NotificationDoc } from "../types/models.js";
+import { getDb } from "./db.js";
+
+export const categoriesCol = async () => (await getDb()).collection<CategoryDoc>("categories");
+export const listingsCol = async () => (await getDb()).collection<ListingDoc>("listings");
+export const notificationsCol = async () =>
+  (await getDb()).collection<NotificationDoc>("notifications");
+export const usersCol = async () => (await getDb()).collection<Document>("users");

@@ -1,0 +1,49 @@
+import type { ObjectId } from "mongodb";
+
+export const CONDITIONS = ["new", "like-new", "used", "refurbished"] as const;
+export type Condition = (typeof CONDITIONS)[number];
+
+export const LISTING_STATUSES = ["pending", "approved", "rejected", "sold"] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+export interface CategoryDoc {
+  _id: ObjectId;
+  name: string;
+  slug: string;
+  description: string;
+  image: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ListingDoc {
+  _id: ObjectId;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  categoryId: ObjectId;
+  condition: Condition;
+  location: string;
+  sellerId: ObjectId;
+  status: ListingStatus;
+  rejectionReason?: string;
+  isFeatured: boolean;
+  views: number;
+  isDeleted: boolean;
+  deletedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface NotificationDoc {
+  _id: ObjectId;
+  userId: ObjectId;
+  type: string;
+  title: string;
+  message: string;
+  link?: string;
+  isRead: boolean;
+  createdAt: Date;
+}
