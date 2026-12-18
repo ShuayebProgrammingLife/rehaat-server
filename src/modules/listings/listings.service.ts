@@ -7,6 +7,9 @@ import type { AuthUser } from "../../middleware/authenticate.js";
 import { AppError } from "../../middleware/error.js";
 import { notify } from "../notifications/notifications.service.js";
 import type { ListingDoc } from "../../types/models.js";
+
+import { CONDITIONS } from "../../types/models.js";
+
 import type {
   AdminListQuery,
   CreateListingInput,
@@ -52,24 +55,81 @@ async function assertActiveCategory(categoryId: string) {
 
 // ---------- Public ----------
 
+// Builds the MongoDB filter for the public browse page. Returns null when the
+// requested category does not exist, because nothing can match then.
+async function buildPublicFilter(query: PublicListQuery): Promise<Filter<ListingDoc> | null> {
+  const filter: Filter<ListingDoc> = { status: "approved", isDeleted: false };
+
+  // Search: every word must appear in the title or the description.
+  if (query.q) {
+    const words = query.q.split(/\s+/).filter(Boolean).slice(0, 5);
+    filter.$and = words.map((word) => {
+      const rx = { $regex: escapeRegex(word), $options: "i" };
+      return { $or: [{ title: rx }, { description: rx }] };
+    });
+  }
+
+  if (query.category) {
+    const categories = await (await categoriesCol())
+      .find({ slug: { $in: query.category }, isActive: true }, { projection: { _id: 1 } })
+      .toArray();
+    if (categories.length === 0) return null;
+    filter.categoryId = { $in: categories.map((c) => c._id) };
+  }
+
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    const price: { $gte?: number; $lte?: number } = {};
+    if (query.minPrice !== undefined) price.$gte = query.minPrice;
+    if (query.maxPrice !== undefined) price.$lte = query.maxPrice;
+    filter.price = price;
+  }
+
+  if (query.condition) filter.condition = { $in: query.condition as ListingDoc["condition"][] };
+  if (query.location) filter.location = { $regex: escapeRegex(query.location), $options: "i" };
+
+  return filter;
+}
+
 export async function listPublicListings(query: PublicListQuery) {
   const { page, limit, sort } = query;
-  const match: Filter<ListingDoc> = { status: "approved", isDeleted: false };
-  const col = await listingsCol();
+  const filter = await buildPublicFilter(query);
+  if (!filter) return { items: [], meta: pageMeta(0, page, limit) };
 
+  const col = await listingsCol();
   const [items, total] = await Promise.all([
     col
       .aggregate([
-        { $match: match },
+        { $match: filter },
         { $sort: SORT_STAGES[sort] },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         ...CARD_STAGES,
       ])
       .toArray(),
-    col.countDocuments(match),
+    col.countDocuments(filter),
   ]);
   return { items, meta: pageMeta(total, page, limit) };
+}
+
+// Values for the filter sidebar: price range, cities that have listings, conditions.
+export async function getListingFilters() {
+  const col = await listingsCol();
+  const [row] = await col
+    .aggregate([
+      { $match: { status: "approved", isDeleted: false } },
+      {
+        $group: {
+          _id: null,
+          minPrice: { $min: "$price" },
+          maxPrice: { $max: "$price" },
+          locations: { $addToSet: "$location" },
+        },
+      },
+    ])
+    .toArray();
+
+  const locations = ((row?.locations ?? []) as string[]).sort((a, b) => a.localeCompare(b));
+  return { minPrice: row?.minPrice ?? 0, maxPrice: row?.maxPrice ?? 0, locations, conditions: [...CONDITIONS] };
 }
 
 // Featured listings first, then the newest approved ones, so the home page is never empty.

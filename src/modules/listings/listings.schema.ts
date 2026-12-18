@@ -27,9 +27,29 @@ export const featureListingSchema = z.object({ isFeatured: z.boolean() });
 
 export const SORTS = ["newest", "oldest", "price_asc", "price_desc", "popular"] as const;
 
-export const publicListQuerySchema = paginationSchema.extend({
-  sort: z.enum(SORTS).default("newest"),
-});
+const csv = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : undefined));
+
+export const publicListQuerySchema = paginationSchema
+  .extend({
+    q: z.string().trim().max(100).optional(),
+    category: csv,
+    condition: csv.refine(
+      (list) => !list || list.every((c) => (CONDITIONS as readonly string[]).includes(c)),
+      "Invalid condition",
+    ),
+    location: z.string().trim().max(80).optional(),
+    minPrice: z.coerce.number().int().min(0).optional(),
+    maxPrice: z.coerce.number().int().min(0).optional(),
+    sort: z.enum(SORTS).default("newest"),
+  })
+  .refine(
+    (v) => v.minPrice === undefined || v.maxPrice === undefined || v.minPrice <= v.maxPrice,
+    { message: "minPrice cannot be greater than maxPrice", path: ["minPrice"] },
+  );
 
 export const sellerListQuerySchema = paginationSchema.extend({
   status: z.enum(LISTING_STATUSES).optional(),

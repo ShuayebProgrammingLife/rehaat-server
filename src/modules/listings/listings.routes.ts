@@ -26,6 +26,7 @@ import {
   rejectListing,
   setListingFeatured,
   updateMyListing,
+  getListingFilters,
 } from "./listings.service.js";
 
 // ----- Public: /api/v1/listings -----
@@ -39,6 +40,10 @@ publicListingRouter.get("/", async (req, res) => {
 publicListingRouter.get("/featured", async (req, res) => {
   const { limit } = z.object({ limit: z.coerce.number().int().min(1).max(24).default(8) }).parse(req.query);
   ok(res, await listFeaturedListings(limit), "Featured listings");
+});
+
+publicListingRouter.get("/filters", async (_req, res) => {
+  ok(res, await getListingFilters(), "Listing filters");
 });
 
 publicListingRouter.get("/:id", async (req, res) => {
