@@ -7,6 +7,7 @@ const schema = z.object({
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
   MONGODB_DB: z.string().min(1).default("rehaat"),
   CLIENT_URL: z.string().min(1, "CLIENT_URL is required"),
+  AUTH_BASE_URL: z.string().min(1, "AUTH_BASE_URL is required"),
 });
 
 const parsed = schema.safeParse(process.env);
