@@ -6,6 +6,9 @@ import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 
+import { meRouter } from "./modules/me/me.routes.js";
+import { devRbacRouter } from "./modules/dev/rbac.routes.js";
+
 const app = express();
 
 app.set("trust proxy", 1);
@@ -34,6 +37,9 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/v1/health", healthRouter);
+
+app.use("/api/v1/me", meRouter);
+app.use("/api/v1/dev/rbac", devRbacRouter);
 
 app.use(notFound);
 app.use(errorHandler);
