@@ -7,7 +7,10 @@ import { errorHandler, notFound } from "./middleware/error.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 
 import { meRouter } from "./modules/me/me.routes.js";
-import { devRbacRouter } from "./modules/dev/rbac.routes.js";
+
+import { publicCategoryRouter, adminCategoryRouter } from "./modules/categories/categories.routes.js";
+import { publicListingRouter, sellerListingRouter, adminListingRouter } from "./modules/listings/listings.routes.js";
+import { notificationRouter } from "./modules/notifications/notifications.routes.js";
 
 const app = express();
 
@@ -39,7 +42,13 @@ app.get("/", (_req, res) => {
 app.use("/api/v1/health", healthRouter);
 
 app.use("/api/v1/me", meRouter);
-app.use("/api/v1/dev/rbac", devRbacRouter);
+
+app.use("/api/v1/categories", publicCategoryRouter);
+app.use("/api/v1/listings", publicListingRouter);
+app.use("/api/v1/seller/listings", sellerListingRouter);
+app.use("/api/v1/admin/categories", adminCategoryRouter);
+app.use("/api/v1/admin/listings", adminListingRouter);
+app.use("/api/v1/notifications", notificationRouter);
 
 app.use(notFound);
 app.use(errorHandler);
