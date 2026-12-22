@@ -34,6 +34,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
       .status(409)
       .json({ success: false, message: "A record with the same unique value already exists" });
   }
+  const httpError = err as { status?: number; type?: string } | null;
+  if (typeof httpError?.status === "number" && httpError.status >= 400 && httpError.status < 500) {
+    const message =
+      httpError.type === "entity.too.large"
+        ? "The request is too large"
+        : httpError.type === "entity.parse.failed"
+          ? "The request body is not valid JSON"
+          : "The request could not be processed";
+    return res.status(httpError.status).json({ success: false, message });
+  }
   console.error(err);
   return res.status(500).json({ success: false, message: "Internal server error" });
 }

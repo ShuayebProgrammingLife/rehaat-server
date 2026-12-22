@@ -8,6 +8,11 @@ const schema = z.object({
   MONGODB_DB: z.string().min(1).default("rehaat"),
   CLIENT_URL: z.string().min(1, "CLIENT_URL is required"),
   AUTH_BASE_URL: z.string().min(1, "AUTH_BASE_URL is required"),
+  // A blank value in .env counts as "not configured" instead of crashing the server.
+  IMGBB_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
 });
 
 const parsed = schema.safeParse(process.env);
