@@ -44,7 +44,5 @@
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
-  },
-  "db:indexes": "tsx src/scripts/create-indexes.ts",
-  "db:seed": "tsx src/scripts/seed.ts"
+  }
 }
