@@ -40,7 +40,7 @@ const schema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
-  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().trim().default("gemini-3.5-flash-lite"),
 });
 
 const parsed = schema.safeParse(process.env);
