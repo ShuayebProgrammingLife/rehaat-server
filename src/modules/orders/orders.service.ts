@@ -242,10 +242,23 @@ export async function listMyOrders(user: AuthUser, query: OrderListQuery) {
   const filter: Record<string, unknown> = { buyerId: new ObjectId(user.id) };
   if (status) filter.status = status;
   const col = await ordersCol();
-  const [items, total] = await Promise.all([
+  const [rawItems, total] = await Promise.all([
     col.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
     col.countDocuments(filter),
   ]);
+  const items = rawItems.map((order) =>
+    order.paymentStatus === "paid"
+      ? order
+      : {
+          ...order,
+          shippingAddress: {
+            fullName: order.shippingAddress.fullName,
+            phone: "",
+            address: "",
+            city: order.shippingAddress.city,
+          },
+        },
+  );
   return { items, meta: pageMeta(total, page, limit) };
 }
 
@@ -265,10 +278,23 @@ export async function listSellerOrders(seller: AuthUser, query: OrderListQuery) 
   const filter: Record<string, unknown> = { sellerId: new ObjectId(seller.id) };
   if (status) filter.status = status;
   const col = await ordersCol();
-  const [items, total] = await Promise.all([
+  const [rawItems, total] = await Promise.all([
     col.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
     col.countDocuments(filter),
   ]);
+  const items = rawItems.map((order) =>
+    order.paymentStatus === "paid"
+      ? order
+      : {
+          ...order,
+          shippingAddress: {
+            fullName: order.shippingAddress.fullName,
+            phone: "",
+            address: "",
+            city: order.shippingAddress.city,
+          },
+        },
+  );
   return { items, meta: pageMeta(total, page, limit) };
 }
 

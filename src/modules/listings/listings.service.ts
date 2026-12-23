@@ -1,5 +1,5 @@
 import { ObjectId, type Document, type Filter } from "mongodb";
-import { categoriesCol, listingsCol, usersCol } from "../../lib/collections.js";
+import { categoriesCol, listingsCol, ordersCol, usersCol } from "../../lib/collections.js";
 import { toObjectId } from "../../lib/object-id.js";
 import { pageMeta } from "../../lib/pagination.js";
 import { escapeRegex } from "../../lib/text.js";
@@ -230,6 +230,23 @@ export async function updateMyListing(seller: AuthUser, id: string, input: Updat
   const existing = await col.findOne({ _id, sellerId, isDeleted: false });
   if (!existing) throw new AppError(404, "Listing not found");
   if (existing.status === "sold") throw new AppError(409, "Sold listings cannot be edited");
+
+  const locksCoreFields =
+    input.title !== undefined || input.price !== undefined || input.images !== undefined;
+  if (locksCoreFields) {
+    const hasActiveReservation =
+      existing.reservedUntil && existing.reservedUntil.getTime() > Date.now();
+    const activeOrder = await (await ordersCol()).findOne({
+      listingId: _id,
+      status: { $nin: ["cancelled", "refunded"] },
+    });
+    if (hasActiveReservation || activeOrder) {
+      throw new AppError(
+        409,
+        "Title, price, and images cannot be changed while this listing has an active reservation or order",
+      );
+    }
+  }
 
   const { categoryId, ...rest } = input;
   const set: Partial<ListingDoc> = { ...rest, updatedAt: new Date() };
