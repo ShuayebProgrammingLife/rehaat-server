@@ -31,6 +31,7 @@ import {
   reviewsRouter,
 } from "./modules/reviews/reviews.routes.js";
 import { wishlistRouter } from "./modules/wishlist/wishlist.routes.js";
+import { adminOrdersRouter } from "./modules/admin/admin.routes.js";
 
 const app = express();
 
@@ -80,6 +81,7 @@ app.use("/api/v1/admin/seller-applications", adminSellerApplicationRouter);
 app.use("/api/v1/admin/users", adminUsersRouter);
 app.use("/api/v1/admin/sellers", adminSellersRouter);
 app.use("/api/v1/admin", adminRefundRouter);
+app.use("/api/v1/admin", adminOrdersRouter);
 app.use("/api/v1/admin/reviews", adminReviewsRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
