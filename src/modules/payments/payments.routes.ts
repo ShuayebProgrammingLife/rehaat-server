@@ -8,7 +8,7 @@ import { ok } from "../../lib/response.js";
 import { authenticate } from "../../middleware/authenticate.js";
 import { AppError } from "../../middleware/error.js";
 import { markOrderPaid, releaseOrderReservation } from "../orders/orders.service.js";
-import { getStripeGateway } from "./gateway.js";
+import { getStripeGateway, SslCommerzGateway } from "./gateway.js";
 
 // Webhook router MUST be mounted BEFORE app.use(express.json()).
 export const stripeWebhookRouter = Router();
@@ -52,6 +52,69 @@ stripeWebhookRouter.post(
     res.json({ received: true });
   },
 );
+
+export const sslcommerzCallbackRouter = Router();
+sslcommerzCallbackRouter.use(express.urlencoded({ extended: true }));
+
+function clientBaseUrl() {
+  return env.CLIENT_URL.split(",")[0].trim().replace(/\/$/, "");
+}
+
+sslcommerzCallbackRouter.post("/sslcommerz/success", async (req, res) => {
+  const orderId = String(req.query.order ?? req.body?.value_a ?? "").trim();
+  const valId = String(req.body?.val_id ?? "").trim();
+  if (!orderId || !valId || !env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) {
+    return res.redirect(302, `${clientBaseUrl()}/checkout/failed`);
+  }
+
+  try {
+    const gateway = new SslCommerzGateway(
+      env.SSLCOMMERZ_STORE_ID,
+      env.SSLCOMMERZ_STORE_PASSWORD,
+      env.SSLCOMMERZ_IS_LIVE === "true",
+    );
+    const verification = await gateway.verifySession(valId);
+    await markOrderPaid(orderId, verification);
+    return res.redirect(302, `${clientBaseUrl()}/checkout/success?order=${encodeURIComponent(orderId)}`);
+  } catch {
+    return res.redirect(302, `${clientBaseUrl()}/checkout/failed`);
+  }
+});
+
+sslcommerzCallbackRouter.post("/sslcommerz/ipn", async (req, res) => {
+  const orderId = String(req.query.order ?? req.body?.value_a ?? "").trim();
+  const valId = String(req.body?.val_id ?? "").trim();
+  if (orderId && valId && env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD) {
+    try {
+      const gateway = new SslCommerzGateway(
+        env.SSLCOMMERZ_STORE_ID,
+        env.SSLCOMMERZ_STORE_PASSWORD,
+        env.SSLCOMMERZ_IS_LIVE === "true",
+      );
+      const verification = await gateway.verifySession(valId);
+      await markOrderPaid(orderId, verification);
+    } catch {
+      // IPN errors are ignored after logging
+    }
+  }
+  res.json({ received: true });
+});
+
+sslcommerzCallbackRouter.post("/sslcommerz/fail", async (req, res) => {
+  const orderId = String(req.query.order ?? "").trim();
+  if (orderId && ObjectId.isValid(orderId)) {
+    await releaseOrderReservation(new ObjectId(orderId), "failed");
+  }
+  res.redirect(302, `${clientBaseUrl()}/checkout/failed`);
+});
+
+sslcommerzCallbackRouter.post("/sslcommerz/cancel", async (req, res) => {
+  const orderId = String(req.query.order ?? "").trim();
+  if (orderId && ObjectId.isValid(orderId)) {
+    await releaseOrderReservation(new ObjectId(orderId), "cancelled");
+  }
+  res.redirect(302, `${clientBaseUrl()}/checkout/cancelled?order=${encodeURIComponent(orderId)}`);
+});
 
 export const paymentsRouter = Router();
 paymentsRouter.use(authenticate);

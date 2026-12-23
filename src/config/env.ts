@@ -21,6 +21,19 @@ const schema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
+  SSLCOMMERZ_STORE_ID: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  SSLCOMMERZ_STORE_PASSWORD: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  SSLCOMMERZ_IS_LIVE: z.enum(["true", "false"]).default("false"),
+  SERVER_URL: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim().replace(/\/$/, "") || undefined),
   PAYMENT_CURRENCY: z.string().trim().toLowerCase().default("bdt"),
   BDT_PER_USD: z.coerce.number().positive().default(120),
   GEMINI_API_KEY: z

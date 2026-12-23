@@ -117,3 +117,108 @@ export function getStripeGateway(): StripeGateway {
   }
   return new StripeGateway(env.STRIPE_SECRET_KEY);
 }
+
+export class SslCommerzGateway implements PaymentGateway {
+  private readonly storeId: string;
+  private readonly storePassword: string;
+  private readonly baseUrl: string;
+  private readonly serverUrl: string;
+
+  constructor(storeId: string, storePassword: string, isLive: boolean) {
+    this.storeId = storeId;
+    this.storePassword = storePassword;
+    this.baseUrl = isLive ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com";
+    this.serverUrl = env.SERVER_URL ?? `http://localhost:${env.PORT}`;
+  }
+
+  async createCheckout(order: OrderDoc): Promise<CheckoutResult> {
+    const orderId = order._id.toHexString();
+    const tranId = `rehaat_${orderId}_${Date.now()}`;
+    const body = new URLSearchParams({
+      store_id: this.storeId,
+      store_passwd: this.storePassword,
+      total_amount: String(order.amount),
+      currency: "BDT",
+      tran_id: tranId,
+      success_url: `${this.serverUrl}/api/v1/payments/sslcommerz/success?order=${orderId}`,
+      fail_url: `${this.serverUrl}/api/v1/payments/sslcommerz/fail?order=${orderId}`,
+      cancel_url: `${this.serverUrl}/api/v1/payments/sslcommerz/cancel?order=${orderId}`,
+      ipn_url: `${this.serverUrl}/api/v1/payments/sslcommerz/ipn?order=${orderId}`,
+      cus_name: order.shippingAddress.fullName,
+      cus_email: "customer@rehaat.com",
+      cus_add1: order.shippingAddress.address,
+      cus_city: order.shippingAddress.city,
+      cus_country: "Bangladesh",
+      cus_phone: order.shippingAddress.phone,
+      shipping_method: "NO",
+      product_name: order.snapshot.title,
+      product_category: order.snapshot.categoryName || "General",
+      product_profile: "general",
+    });
+
+    const res = await fetch(`${this.baseUrl}/gwprocess/v4/api.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    const data = (await res.json().catch(() => null)) as {
+      status?: string;
+      GatewayPageURL?: string;
+      failedreason?: string;
+    } | null;
+
+    if (!res.ok || data?.status !== "SUCCESS" || !data.GatewayPageURL) {
+      throw new AppError(502, data?.failedreason || "Could not start SSLCommerz checkout");
+    }
+
+    return { redirectUrl: data.GatewayPageURL, sessionId: tranId };
+  }
+
+  async verifySession(valId: string): Promise<VerificationResult> {
+    const params = new URLSearchParams({
+      val_id: valId,
+      store_id: this.storeId,
+      store_passwd: this.storePassword,
+      format: "json",
+    });
+
+    const res = await fetch(
+      `${this.baseUrl}/validator/api/validationserverAPI.php?${params.toString()}`,
+      { signal: AbortSignal.timeout(15_000) },
+    );
+
+    const data = (await res.json().catch(() => null)) as {
+      status?: string;
+      tran_id?: string;
+      amount?: string;
+      currency?: string;
+      card_type?: string;
+    } | null;
+
+    const valid = data?.status === "VALID" || data?.status === "VALIDATED";
+    return {
+      paid: Boolean(valid),
+      transactionId: data?.tran_id ?? valId,
+      amount: Number(data?.amount ?? 0),
+      currency: (data?.currency ?? "BDT").toLowerCase(),
+      method: "sslcommerz",
+      gatewayResponse: {
+        status: data?.status,
+        cardType: data?.card_type,
+      },
+    };
+  }
+}
+
+export function getPaymentGateway(): PaymentGateway {
+  if (env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD) {
+    return new SslCommerzGateway(
+      env.SSLCOMMERZ_STORE_ID,
+      env.SSLCOMMERZ_STORE_PASSWORD,
+      env.SSLCOMMERZ_IS_LIVE === "true",
+    );
+  }
+  return getStripeGateway();
+}

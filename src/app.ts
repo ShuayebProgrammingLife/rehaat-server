@@ -23,7 +23,11 @@ import {
   ordersRouter,
   sellerOrdersRouter,
 } from "./modules/orders/orders.routes.js";
-import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payments.routes.js";
+import {
+  paymentsRouter,
+  sslcommerzCallbackRouter,
+  stripeWebhookRouter,
+} from "./modules/payments/payments.routes.js";
 import {
   adminReviewsRouter,
   publicListingReviewsRouter,
@@ -63,6 +67,7 @@ app.use(
 // Must come before the app-wide JSON parser below, which only allows 1 MB.
 app.use("/api/v1/uploads", uploadsRouter);
 app.use("/api/v1/payments", stripeWebhookRouter);
+app.use("/api/v1/payments", sslcommerzCallbackRouter);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));

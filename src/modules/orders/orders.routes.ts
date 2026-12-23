@@ -3,7 +3,7 @@ import { paginationSchema } from "../../lib/pagination.js";
 import { ok } from "../../lib/response.js";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireApprovedSeller, requireRole } from "../../middleware/authorize.js";
-import { getStripeGateway } from "../payments/gateway.js";
+import { getPaymentGateway } from "../payments/gateway.js";
 import {
   createOrderSchema,
   orderListQuerySchema,
@@ -28,7 +28,7 @@ ordersRouter.use(authenticate);
 
 ordersRouter.post("/", async (req, res) => {
   const input = createOrderSchema.parse(req.body);
-  const gateway = getStripeGateway();
+  const gateway = getPaymentGateway();
   const result = await createOrderWithCheckout(req.user!, input, gateway);
   ok(res, result, "Order created", undefined, 201);
 });
@@ -48,7 +48,7 @@ ordersRouter.get("/:id", async (req, res) => {
 });
 
 ordersRouter.post("/:id/pay", async (req, res) => {
-  const gateway = getStripeGateway();
+  const gateway = getPaymentGateway();
   const result = await retryOrderPayment(req.user!, req.params.id, gateway);
   ok(res, result, "Checkout created");
 });
