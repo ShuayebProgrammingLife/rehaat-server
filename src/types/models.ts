@@ -37,6 +37,22 @@ export interface ListingDoc {
   updatedAt: Date;
 }
 
+export const APPLICATION_STATUSES = ["pending", "approved", "rejected"] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export interface SellerApplicationDoc {
+  _id: ObjectId;
+  userId: ObjectId;
+  businessName: string;
+  businessDescription: string;
+  nidOrDocument: string;
+  status: ApplicationStatus;
+  rejectionReason?: string;
+  reviewedBy?: ObjectId;
+  reviewedAt?: Date;
+  createdAt: Date;
+}
+
 export interface NotificationDoc {
   _id: ObjectId;
   userId: ObjectId;
