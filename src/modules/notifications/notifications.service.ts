@@ -1,6 +1,7 @@
 import type { Filter, ObjectId } from "mongodb";
 import { z } from "zod";
-import { notificationsCol } from "../../lib/collections.js";
+import { notificationsCol, usersCol } from "../../lib/collections.js";
+import { sendEmailNotification } from "../../lib/email.js";
 import { pageMeta, paginationSchema } from "../../lib/pagination.js";
 import { toObjectId } from "../../lib/object-id.js";
 import { AppError } from "../../middleware/error.js";
@@ -20,6 +21,14 @@ export async function notify(input: {
   try {
     const col = await notificationsCol();
     await col.insertOne({ ...input, isRead: false, createdAt: new Date() } as NotificationDoc);
+    const user = await (await usersCol()).findOne({ _id: input.userId }, { projection: { email: 1 } });
+    if (typeof user?.email === "string") {
+      void sendEmailNotification({
+        to: user.email,
+        subject: `ReHaat: ${input.title}`,
+        text: input.message,
+      });
+    }
   } catch (err) {
     // A failed notification must never break the action that triggered it.
     console.error("Failed to create notification:", err);

@@ -41,6 +41,11 @@ const schema = z.object({
     .optional()
     .transform((value) => value?.trim() || undefined),
   GEMINI_MODEL: z.string().trim().default("gemini-3.5-flash-lite"),
+  RESEND_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  EMAIL_FROM: z.string().trim().default("ReHaat <onboarding@resend.dev>"),
 });
 
 const parsed = schema.safeParse(process.env);
