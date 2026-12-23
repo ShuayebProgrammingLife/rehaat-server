@@ -36,6 +36,7 @@ await db.collection("orders").createIndexes([
   { key: { sellerId: 1, createdAt: -1 } },
   { key: { listingId: 1 } },
   { key: { status: 1, createdAt: -1 } },
+  { key: { paymentStatus: 1, status: 1, createdAt: -1 } },
 ]);
 
 await db.collection("payments").createIndexes([
