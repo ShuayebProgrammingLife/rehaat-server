@@ -47,7 +47,9 @@ if (!seller) {
   console.error(`No user with email ${SELLER_EMAIL}. Register it on the site first, then run this again.`);
   process.exit(1);
 }
-await users.updateOne({ _id: seller._id }, { $set: { role: "seller", sellerStatus: "approved" } });
+if (seller.role === "seller" && seller.sellerStatus !== "approved") {
+  await users.updateOne({ _id: seller._id }, { $set: { sellerStatus: "approved" } });
+}
 
 const categories = await (await categoriesCol()).find({}).toArray();
 const idBySlug = new Map(categories.map((c) => [c.slug, c._id]));
