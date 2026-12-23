@@ -6,6 +6,7 @@ import { escapeRegex } from "../../lib/text.js";
 import type { AuthUser } from "../../middleware/authenticate.js";
 import { AppError } from "../../middleware/error.js";
 import { notify } from "../notifications/notifications.service.js";
+import { getSellerRatingSummary } from "../reviews/reviews.service.js";
 import type { ListingDoc } from "../../types/models.js";
 
 import { CONDITIONS } from "../../types/models.js";
@@ -155,14 +156,15 @@ export async function getPublicListing(id: string) {
   );
   if (!listing) throw new AppError(404, "Listing not found");
 
-  const [category, seller] = await Promise.all([
+  const [category, seller, rating] = await Promise.all([
     (await categoriesCol()).findOne({ _id: listing.categoryId }, { projection: { name: 1, slug: 1 } }),
     (await usersCol()).findOne(
       { _id: listing.sellerId },
-      { projection: { name: 1, image: 1, businessName: 1, createdAt: 1 } },
+      { projection: { name: 1, image: 1, businessName: 1, sellerStatus: 1, createdAt: 1 } },
     ),
+    getSellerRatingSummary(listing.sellerId),
   ]);
-  return { ...listing, category, seller };
+  return { ...listing, category, seller: seller ? { ...seller, rating } : null };
 }
 
 // ---------- Seller ----------

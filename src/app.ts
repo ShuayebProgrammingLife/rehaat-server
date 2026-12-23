@@ -18,8 +18,19 @@ import {
 import { adminUsersRouter, adminSellersRouter } from "./modules/users/users.routes.js";
 
 import { uploadsRouter } from "./modules/uploads/uploads.routes.js";
-import { ordersRouter } from "./modules/orders/orders.routes.js";
+import {
+  adminRefundRouter,
+  ordersRouter,
+  sellerOrdersRouter,
+} from "./modules/orders/orders.routes.js";
 import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payments.routes.js";
+import {
+  adminReviewsRouter,
+  publicListingReviewsRouter,
+  publicSellerReviewsRouter,
+  reviewsRouter,
+} from "./modules/reviews/reviews.routes.js";
+import { wishlistRouter } from "./modules/wishlist/wishlist.routes.js";
 
 const app = express();
 
@@ -58,15 +69,22 @@ app.use("/api/v1/me", meRouter);
 
 app.use("/api/v1/categories", publicCategoryRouter);
 app.use("/api/v1/listings", publicListingRouter);
+app.use("/api/v1/listings", publicListingReviewsRouter);
+app.use("/api/v1/sellers", publicSellerReviewsRouter);
 app.use("/api/v1/seller/listings", sellerListingRouter);
+app.use("/api/v1/seller/orders", sellerOrdersRouter);
 app.use("/api/v1/admin/categories", adminCategoryRouter);
 app.use("/api/v1/admin/listings", adminListingRouter);
 app.use("/api/v1/seller-applications", sellerApplicationRouter);
 app.use("/api/v1/admin/seller-applications", adminSellerApplicationRouter);
 app.use("/api/v1/admin/users", adminUsersRouter);
 app.use("/api/v1/admin/sellers", adminSellersRouter);
+app.use("/api/v1/admin", adminRefundRouter);
+app.use("/api/v1/admin/reviews", adminReviewsRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
+app.use("/api/v1/reviews", reviewsRouter);
+app.use("/api/v1/wishlist", wishlistRouter);
 app.use("/api/v1/notifications", notificationRouter);
 
 app.use(notFound);
