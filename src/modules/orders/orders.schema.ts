@@ -19,5 +19,13 @@ export const orderListQuerySchema = paginationSchema.extend({
   status: z.enum(ORDER_STATUSES).optional(),
 });
 
+export const refundRequestSchema = z.object({
+  reason: z.string().trim().min(5, "Please provide a reason (at least 5 characters)").max(300),
+});
+
+export const rejectRefundSchema = z.object({
+  reason: z.string().trim().min(3, "Please provide a rejection reason").max(300),
+});
+
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;

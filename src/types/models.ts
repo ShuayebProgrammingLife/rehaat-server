@@ -79,8 +79,26 @@ export interface OrderDoc {
   reservedUntil: Date;
   timeline: Array<{ status: OrderStatus; at: Date }>;
   checkoutSessionId?: string;
+  refundRequest?: {
+    reason: string;
+    status: "pending" | "approved" | "rejected";
+    requestedAt: Date;
+    decidedAt?: Date;
+    rejectionReason?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ReviewDoc {
+  _id: ObjectId;
+  orderId: ObjectId;
+  reviewerId: ObjectId;
+  sellerId: ObjectId;
+  listingId: ObjectId;
+  rating: number;
+  comment: string;
+  createdAt: Date;
 }
 
 export interface PaymentDoc {

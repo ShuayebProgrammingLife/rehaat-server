@@ -57,6 +57,14 @@ vi.mock("../../lib/collections.js", () => ({
       state.orders.find((o) => {
         if (filter._id && !o._id.equals(filter._id as ObjectId)) return false;
         if (filter.buyerId && !o.buyerId.equals(filter.buyerId as ObjectId)) return false;
+        if (Array.isArray(filter.$or)) {
+          const matchesOr = filter.$or.some((clause: Record<string, unknown>) => {
+            if (clause.buyerId && o.buyerId.equals(clause.buyerId as ObjectId)) return true;
+            if (clause.sellerId && o.sellerId.equals(clause.sellerId as ObjectId)) return true;
+            return false;
+          });
+          if (!matchesOr) return false;
+        }
         return true;
       }) ?? null,
     updateOne: async (filter: Record<string, unknown>, update: { $set?: Partial<OrderDoc>; $push?: { timeline: { status: OrderDoc["status"]; at: Date } } }) => {
@@ -101,7 +109,7 @@ vi.mock("../../lib/collections.js", () => ({
   }),
 }));
 
-const { createOrderWithCheckout, markOrderPaid, retryOrderPayment } = await import(
+const { createOrderWithCheckout, getMyOrder, markOrderPaid, retryOrderPayment, transitionOrderStatus } = await import(
   "./orders.service.js"
 );
 
@@ -255,5 +263,39 @@ describe("orders and payments", () => {
     await expect(markOrderPaid(order2._id.toHexString(), tx)).rejects.toMatchObject({
       statusCode: 409,
     });
+  });
+
+  it("enforces order transitions and returns 404 to strangers", async () => {
+    const { order } = await createOrderWithCheckout(
+      buyerA,
+      { listingId: state.listings[0]._id.toHexString(), shippingAddress: shipping },
+      fakeGateway,
+    );
+    const id = order._id.toHexString();
+    const seller: AuthUser = { id: sellerId.toHexString(), name: "S", email: "s@test.com", role: "seller", sellerStatus: "approved" };
+
+    // Stranger gets 404
+    await expect(getMyOrder(buyerB, id)).rejects.toMatchObject({ statusCode: 404 });
+    await expect(transitionOrderStatus(buyerB, id, "cancelled")).rejects.toMatchObject({ statusCode: 404 });
+
+    // Illegal transition: pending -> delivered -> 409
+    await expect(transitionOrderStatus(buyerA, id, "delivered")).rejects.toMatchObject({ statusCode: 409 });
+
+    // Confirm payment -> seller ships -> buyer delivers
+    await markOrderPaid(id, {
+      paid: true,
+      transactionId: "pi_flow_1",
+      amount: 42000,
+      currency: "bdt",
+      method: "stripe",
+      gatewayResponse: {},
+    });
+    // Buyer cannot ship
+    await expect(transitionOrderStatus(buyerA, id, "shipped")).rejects.toMatchObject({ statusCode: 403 });
+    await transitionOrderStatus(seller, id, "shipped");
+    // Seller cannot mark delivered
+    await expect(transitionOrderStatus(seller, id, "delivered")).rejects.toMatchObject({ statusCode: 403 });
+    const delivered = await transitionOrderStatus(buyerA, id, "delivered");
+    expect(delivered.status).toBe("delivered");
   });
 });

@@ -43,5 +43,11 @@ await db.collection("payments").createIndexes([
   { key: { orderId: 1, createdAt: -1 } },
 ]);
 
+await db.collection("reviews").createIndexes([
+  { key: { orderId: 1 }, unique: true },
+  { key: { sellerId: 1, createdAt: -1 } },
+  { key: { listingId: 1, createdAt: -1 } },
+]);
+
 console.log("Indexes are ready.");
 process.exit(0);
