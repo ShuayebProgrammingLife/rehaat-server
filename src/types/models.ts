@@ -139,3 +139,12 @@ export interface NotificationDoc {
   isRead: boolean;
   createdAt: Date;
 }
+
+export interface MessageDoc {
+  _id: ObjectId;
+  listingId: ObjectId;
+  senderId: ObjectId;
+  receiverId: ObjectId;
+  text: string;
+  createdAt: Date;
+}

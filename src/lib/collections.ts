@@ -2,6 +2,7 @@ import type { Document } from "mongodb";
 import type {
   CategoryDoc,
   ListingDoc,
+  MessageDoc,
   NotificationDoc,
   OrderDoc,
   PaymentDoc,
@@ -12,6 +13,7 @@ import { getDb } from "./db.js";
 
 export const categoriesCol = async () => (await getDb()).collection<CategoryDoc>("categories");
 export const listingsCol = async () => (await getDb()).collection<ListingDoc>("listings");
+export const messagesCol = async () => (await getDb()).collection<MessageDoc>("messages");
 export const notificationsCol = async () =>
   (await getDb()).collection<NotificationDoc>("notifications");
 export const ordersCol = async () => (await getDb()).collection<OrderDoc>("orders");

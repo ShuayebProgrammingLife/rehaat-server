@@ -43,6 +43,7 @@ import {
   userStatsRouter,
 } from "./modules/stats/stats.routes.js";
 import { assistantRouter } from "./modules/assistant/assistant.routes.js";
+import { messagesRouter } from "./modules/messages/messages.routes.js";
 
 const app = express();
 
@@ -99,6 +100,7 @@ app.use("/api/v1/seller/stats", sellerStatsRouter);
 app.use("/api/v1/user/stats", userStatsRouter);
 app.use("/api/v1/stats", publicStatsRouter);
 app.use("/api/v1/assistant", assistantRouter);
+app.use("/api/v1/messages", messagesRouter);
 app.use("/api/v1/admin/reviews", adminReviewsRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
