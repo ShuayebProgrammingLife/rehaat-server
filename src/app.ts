@@ -18,6 +18,8 @@ import {
 import { adminUsersRouter, adminSellersRouter } from "./modules/users/users.routes.js";
 
 import { uploadsRouter } from "./modules/uploads/uploads.routes.js";
+import { ordersRouter } from "./modules/orders/orders.routes.js";
+import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payments.routes.js";
 
 const app = express();
 
@@ -41,6 +43,7 @@ app.use(
 
 // Must come before the app-wide JSON parser below, which only allows 1 MB.
 app.use("/api/v1/uploads", uploadsRouter);
+app.use("/api/v1/payments", stripeWebhookRouter);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
@@ -62,6 +65,8 @@ app.use("/api/v1/seller-applications", sellerApplicationRouter);
 app.use("/api/v1/admin/seller-applications", adminSellerApplicationRouter);
 app.use("/api/v1/admin/users", adminUsersRouter);
 app.use("/api/v1/admin/sellers", adminSellersRouter);
+app.use("/api/v1/orders", ordersRouter);
+app.use("/api/v1/payments", paymentsRouter);
 app.use("/api/v1/notifications", notificationRouter);
 
 app.use(notFound);
