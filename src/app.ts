@@ -11,6 +11,11 @@ import { meRouter } from "./modules/me/me.routes.js";
 import { publicCategoryRouter, adminCategoryRouter } from "./modules/categories/categories.routes.js";
 import { publicListingRouter, sellerListingRouter, adminListingRouter } from "./modules/listings/listings.routes.js";
 import { notificationRouter } from "./modules/notifications/notifications.routes.js";
+import {
+  sellerApplicationRouter,
+  adminSellerApplicationRouter,
+} from "./modules/seller-applications/seller-applications.routes.js";
+import { adminUsersRouter, adminSellersRouter } from "./modules/users/users.routes.js";
 
 import { uploadsRouter } from "./modules/uploads/uploads.routes.js";
 
@@ -53,6 +58,10 @@ app.use("/api/v1/listings", publicListingRouter);
 app.use("/api/v1/seller/listings", sellerListingRouter);
 app.use("/api/v1/admin/categories", adminCategoryRouter);
 app.use("/api/v1/admin/listings", adminListingRouter);
+app.use("/api/v1/seller-applications", sellerApplicationRouter);
+app.use("/api/v1/admin/seller-applications", adminSellerApplicationRouter);
+app.use("/api/v1/admin/users", adminUsersRouter);
+app.use("/api/v1/admin/sellers", adminSellersRouter);
 app.use("/api/v1/notifications", notificationRouter);
 
 app.use(notFound);
