@@ -23,6 +23,11 @@ const schema = z.object({
     .transform((value) => value?.trim() || undefined),
   PAYMENT_CURRENCY: z.string().trim().toLowerCase().default("bdt"),
   BDT_PER_USD: z.coerce.number().positive().default(120),
+  GEMINI_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
 });
 
 const parsed = schema.safeParse(process.env);
