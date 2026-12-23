@@ -13,6 +13,16 @@ const schema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
+  STRIPE_SECRET_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  STRIPE_WEBHOOK_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  PAYMENT_CURRENCY: z.string().trim().toLowerCase().default("bdt"),
+  BDT_PER_USD: z.coerce.number().positive().default(120),
 });
 
 const parsed = schema.safeParse(process.env);

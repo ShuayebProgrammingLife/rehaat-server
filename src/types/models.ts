@@ -33,8 +33,66 @@ export interface ListingDoc {
   views: number;
   isDeleted: boolean;
   deletedAt?: Date;
+  reservedBy?: ObjectId;
+  reservedUntil?: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export const ORDER_STATUSES = [
+  "pending",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ["unpaid", "paid", "failed", "refunded"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  notes?: string;
+}
+
+export interface OrderDoc {
+  _id: ObjectId;
+  buyerId: ObjectId;
+  sellerId: ObjectId;
+  listingId: ObjectId;
+  snapshot: {
+    title: string;
+    price: number;
+    image: string;
+    categoryName: string;
+  };
+  amount: number;
+  currency: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  shippingAddress: ShippingAddress;
+  reservedUntil: Date;
+  timeline: Array<{ status: OrderStatus; at: Date }>;
+  checkoutSessionId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface PaymentDoc {
+  _id: ObjectId;
+  orderId: ObjectId;
+  transactionId: string;
+  amount: number;
+  currency: string;
+  method: string;
+  status: "pending" | "paid" | "failed" | "refunded";
+  gatewayResponse: Record<string, unknown>;
+  createdAt: Date;
 }
 
 export const APPLICATION_STATUSES = ["pending", "approved", "rejected"] as const;

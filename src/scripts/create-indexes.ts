@@ -31,5 +31,17 @@ await db.collection("sellerApplications").createIndexes([
   { key: { userId: 1, createdAt: -1 } },
 ]);
 
+await db.collection("orders").createIndexes([
+  { key: { buyerId: 1, createdAt: -1 } },
+  { key: { sellerId: 1, createdAt: -1 } },
+  { key: { listingId: 1 } },
+  { key: { status: 1, createdAt: -1 } },
+]);
+
+await db.collection("payments").createIndexes([
+  { key: { transactionId: 1 }, unique: true },
+  { key: { orderId: 1, createdAt: -1 } },
+]);
+
 console.log("Indexes are ready.");
 process.exit(0);
